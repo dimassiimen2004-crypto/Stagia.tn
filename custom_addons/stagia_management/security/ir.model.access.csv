@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stagia_entreprise,stagia.entreprise,model_stagia_entreprise,base.group_user,1,1,1,1
+access_stagia_competence,stagia.competence,model_stagia_competence,base.group_user,1,1,1,1
+access_stagia_convention,stagia.convention,model_stagia_convention,base.group_user,1,1,1,1

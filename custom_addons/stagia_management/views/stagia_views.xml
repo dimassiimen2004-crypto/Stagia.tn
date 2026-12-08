@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========== ENTREPRISES ========== -->
+    <record id="view_stagia_entreprise_list" model="ir.ui.view">
+        <field name="name">stagia.entreprise.list</field>
+        <field name="model">stagia.entreprise</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="secteur"/>
+                <field name="ville"/>
+                <field name="contact"/>
+                <field name="convention_cadre"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stagia_entreprise_form" model="ir.ui.view">
+        <field name="name">stagia.entreprise.form</field>
+        <field name="model">stagia.entreprise</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <h1><field name="name" placeholder="Nom de l'entreprise"/></h1>
+                    <group>
+                        <group>
+                            <field name="secteur"/>
+                            <field name="ville"/>
+                            <field name="convention_cadre"/>
+                        </group>
+                        <group>
+                            <field name="contact"/>
+                            <field name="email"/>
+                            <field name="telephone"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Offres de stage">
+                            <field name="offre_ids"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stagia_entreprise" model="ir.actions.act_window">
+        <field name="name">Entreprises partenaires</field>
+        <field name="res_model">stagia.entreprise</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========== COMPÉTENCES ========== -->
+    <record id="view_stagia_competence_list" model="ir.ui.view">
+        <field name="name">stagia.competence.list</field>
+        <field name="model">stagia.competence</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_stagia_competence" model="ir.actions.act_window">
+        <field name="name">Compétences</field>
+        <field name="res_model">stagia.competence</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ========== CONVENTIONS ========== -->
+    <record id="view_stagia_convention_list" model="ir.ui.view">
+        <field name="name">stagia.convention.list</field>
+        <field name="model">stagia.convention</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="candidature_id"/>
+                <field name="job_id"/>
+                <field name="entreprise_id"/>
+                <field name="date_debut"/>
+                <field name="date_fin"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stagia_convention_form" model="ir.ui.view">
+        <field name="name">stagia.convention.form</field>
+        <field name="model">stagia.convention</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_envoyer" string="Envoyer" type="object" class="btn-primary" invisible="state != 'brouillon'"/>
+                    <button name="action_signer" string="Marquer signée" type="object" class="btn-primary" invisible="state != 'envoyee'"/>
+                    <button name="action_terminer" string="Terminer" type="object" class="btn-primary" invisible="state != 'signee'"/>
+                    <button name="action_brouillon" string="Remettre en brouillon" type="object" invisible="state == 'brouillon'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <h1><field name="name"/></h1>
+                    <group>
+                        <group>
+                            <field name="candidature_id"/>
+                            <field name="job_id"/>
+                            <field name="entreprise_id"/>
+                        </group>
+                        <group>
+                            <field name="date_debut"/>
+                            <field name="date_fin"/>
+                            <field name="date_envoi"/>
+                        </group>
+                    </group>
+                    <group string="Tuteurs">
+                        <field name="tuteur_entreprise"/>
+                        <field name="tuteur_academique_id"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stagia_convention" model="ir.actions.act_window">
+        <field name="name">Conventions de stage</field>
+        <field name="res_model">stagia.convention</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ========== MENUS ========== -->
+    <menuitem id="menu_stagia_root" name="Stagia" sequence="10"/>
+    <menuitem id="menu_stagia_convention" name="Conventions" parent="menu_stagia_root" action="action_stagia_convention" sequence="10"/>
+    <menuitem id="menu_stagia_entreprise" name="Entreprises" parent="menu_stagia_root" action="action_stagia_entreprise" sequence="20"/>
+    <menuitem id="menu_stagia_config" name="Configuration" parent="menu_stagia_root" sequence="90"/>
+    <menuitem id="menu_stagia_competence" name="Compétences" parent="menu_stagia_config" action="action_stagia_competence" sequence="10"/>
+
+</odoo>
