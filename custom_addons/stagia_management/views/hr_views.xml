@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Champs de stage dans le formulaire des postes (offres) -->
+    <record id="view_hr_job_form_stagia" model="ir.ui.view">
+        <field name="name">hr.job.form.stagia</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Informations du stage">
+                    <group>
+                        <field name="entreprise_id"/>
+                        <field name="type_stage"/>
+                        <field name="duree"/>
+                    </group>
+                    <group>
+                        <field name="competence_ids" widget="many2many_tags"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Score de l'IA dans le formulaire des candidatures -->
+    <record id="view_hr_applicant_form_stagia" model="ir.ui.view">
+        <field name="name">hr.applicant.form.stagia</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Analyse IA">
+                    <field name="score_compatibilite"/>
+                    <field name="justification_ia"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+</odoo>
