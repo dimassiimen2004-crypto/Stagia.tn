@@ -95,6 +95,7 @@
                     <button name="action_signer" string="Marquer signée" type="object" class="btn-primary" invisible="state != 'envoyee'"/>
                     <button name="action_terminer" string="Terminer" type="object" class="btn-primary" invisible="state != 'signee'"/>
                     <button name="action_brouillon" string="Remettre en brouillon" type="object" invisible="state == 'brouillon'"/>
+                                        <button name="%(action_report_convention)d" string="Imprimer la convention" type="action"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>

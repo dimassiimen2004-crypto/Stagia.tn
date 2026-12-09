@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Action d'impression -->
+    <record id="action_report_convention" model="ir.actions.report">
+        <field name="name">Convention de stage</field>
+        <field name="model">stagia.convention</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">stagia_management.report_convention_document</field>
+        <field name="report_file">stagia_management.report_convention_document</field>
+        <field name="print_report_name">'Convention - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_stagia_convention"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Contenu du PDF -->
+    <template id="report_convention_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+
+                        <h2 class="text-center">CONVENTION DE STAGE</h2>
+                        <p class="text-center">Référence : <span t-field="o.name"/></p>
+                        <br/>
+
+                        <h4>Article 1 : Les parties</h4>
+                        <p>La présente convention est conclue entre :</p>
+                        <ul>
+                            <li><strong>L'établissement :</strong> Institut Supérieur de Gestion de Sousse (ISG Sousse)</li>
+                            <li><strong>L'entreprise d'accueil :</strong> <span t-field="o.entreprise_id.name"/>,
+                                située à <span t-field="o.entreprise_id.ville"/></li>
+                            <li><strong>L'étudiant(e) :</strong> <span t-esc="o.candidature_id.display_name"/></li>
+                        </ul>
+
+                        <h4>Article 2 : Objet du stage</h4>
+                        <p>
+                            L'étudiant(e) effectuera un stage au sein de l'entreprise d'accueil, pour le poste :
+                            <strong><span t-field="o.job_id.name"/></strong>.
+                        </p>
+                        <p>
+                            Type de stage : <span t-field="o.job_id.type_stage"/> —
+                            Durée : <span t-field="o.job_id.duree"/>
+                        </p>
+
+                        <h4>Article 3 : Durée</h4>
+                        <p>
+                            Le stage se déroulera du <strong><span t-field="o.date_debut"/></strong>
+                            au <strong><span t-field="o.date_fin"/></strong>.
+                        </p>
+
+                        <h4>Article 4 : Encadrement</h4>
+                        <ul>
+                            <li><strong>Tuteur entreprise :</strong> <span t-field="o.tuteur_entreprise"/></li>
+                            <li><strong>Tuteur académique :</strong> <span t-field="o.tuteur_academique_id.name"/></li>
+                        </ul>
+
+                        <h4>Article 5 : Engagements</h4>
+                        <p>
+                            L'entreprise s'engage à accueillir l'étudiant(e) dans de bonnes conditions et à lui confier
+                            des missions en lien avec sa formation. L'étudiant(e) s'engage à respecter le règlement
+                            intérieur de l'entreprise et la confidentialité des informations auxquelles il (elle) aura accès.
+                        </p>
+
+                        <br/><br/>
+                        <div class="row">
+                            <div class="col-4 text-center">
+                                <strong>L'établissement</strong><br/><br/><br/>
+                                ......................
+                            </div>
+                            <div class="col-4 text-center">
+                                <strong>L'entreprise</strong><br/><br/><br/>
+                                ......................
+                            </div>
+                            <div class="col-4 text-center">
+                                <strong>L'étudiant(e)</strong><br/><br/><br/>
+                                ......................
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

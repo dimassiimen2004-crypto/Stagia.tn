@@ -12,8 +12,9 @@
     'author': 'Groupe 3 - 3 LIG',
     'category': 'Human Resources',
     'depends': ['hr_recruitment', 'website_hr_recruitment'],
-    'data': [
+        'data': [
         'security/ir.model.access.csv',
+        'report/convention_report.xml',
         'views/stagia_views.xml',
         'views/hr_views.xml',
     ],
