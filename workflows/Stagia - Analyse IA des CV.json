@@ -1,0 +1,371 @@
+{
+  "name": "Stagia - Analyse IA des CV.",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "stagia-cv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "923cfe52-3f0d-462c-bdc3-c97c7b2654c5",
+      "name": "Webhook",
+      "webhookId": "e61f089d-8493-46e3-9056-84153fd29534"
+    },
+    {
+      "parameters": {
+        "url": "=http://odoo:8069/stagia/api/candidature/{{ $json.body._id }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "29e9992b-066c-40be-8a8c-328178363dca",
+      "name": "Lire candidature",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "VhSQUhJRMnjzMxlu",
+          "name": "Odoo Stagia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "cv_base64",
+        "options": {
+          "fileName": "={{ $json.cv_nom }}",
+          "mimeType": "application/pdf"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "d9ace502-76c2-4b4b-a6de-a9af1fa877c0",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        0
+      ],
+      "id": "601e787e-2ece-45be-95c1-1121550b7a19",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Tu es un recruteur expert en stages. Analyse ce CV par rapport à l'offre de stage.\n\nOFFRE : {{ $('Lire candidature').item.json.offre }}\nType de stage : {{ $('Lire candidature').item.json.type_stage }}\nDurée : {{ $('Lire candidature').item.json.duree }}\nCompétences demandées : {{ $('Lire candidature').item.json.competences_offre.join(', ') }}\nDescription : {{ $('Lire candidature').item.json.description_offre }}\n\nCV DU CANDIDAT :\n{{ $json.text }}\n\nRéponds uniquement avec ce JSON :\n{\n  \"nom\": \"nom complet du candidat\",\n  \"competences\": [\"compétence 1\", \"compétence 2\"],\n  \"formation\": \"dernier diplôme ou niveau d'études\",\n  \"experience\": \"résumé en une phrase\",\n  \"score\": nombre entier de 0 à 100,\n  \"justification\": \"2 ou 3 phrases en français qui expliquent le score\"\n}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        896,
+        0
+      ],
+      "id": "e155c735-f8cb-47e6-8e76-ddf2be1588c9",
+      "name": "Analyse Gemini",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "JMCjRGtSlfLOLoji",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Réponse de Gemini (texte) -> objet JSON\nconst brut = $json.content.parts[0].text;\nconst propre = brut.replace(/```json|```/g, '').trim();\nconst ia = JSON.parse(propre);\n\n// Données de la candidature lues dans Odoo\nconst c = $('Lire candidature').item.json;\n\nreturn {\n  json: {\n    id: c.id,\n    nom: c.nom,\n    email: c.email,\n    offre: c.offre,\n    score: Math.max(0, Math.min(100, Number(ia.score) || 0)),\n    justification: ia.justification || '',\n    competences_cv: ia.competences || [],\n    formation: ia.formation || '',\n    experience: ia.experience || ''\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "b568531f-c0c0-47ef-acea-6d0e80c5af19",
+      "name": "Préparer résultat"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=http://odoo:8069/stagia/api/candidature/{{ $json.id }}/score",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ score: $json.score, justification: $json.justification }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1376,
+        0
+      ],
+      "id": "1ea25239-aa72-47c7-b113-90369c0cf8e5",
+      "name": "Écrire score Odoo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "VhSQUhJRMnjzMxlu",
+          "name": "Odoo Stagia API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "55f74c1c-add2-4018-8faa-6f68bcfaeb67",
+              "leftValue": "={{ $('Préparer résultat').item.json.score }}",
+              "rightValue": "70",
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1600,
+        0
+      ],
+      "id": "f37bffbc-7ed4-4480-9924-8818f18332f6",
+      "name": "Score > 70 ?"
+    },
+    {
+      "parameters": {
+        "fromEmail": "Stagia.tn <stagiatunisie@gmail.com>",
+        "toEmail": "stagiatunisie@gmail.com",
+        "subject": "= Candidature recommandée : {{ $('Préparer résultat').item.json.nom }} ({{ $('Préparer résultat').item.json.score }}/100)",
+        "html": "=<h2>Nouvelle candidature recommandée par l'IA</h2>\n<p><b>Candidat :</b> {{ $('Préparer résultat').item.json.nom }} ({{ $('Préparer résultat').item.json.email }})</p>\n<p><b>Offre :</b> {{ $('Préparer résultat').item.json.offre }}</p>\n<p><b>Score de compatibilité :</b> {{ $('Préparer résultat').item.json.score }}/100</p>\n<p><b>Formation :</b> {{ $('Préparer résultat').item.json.formation }}</p>\n<p><b>Expérience :</b> {{ $('Préparer résultat').item.json.experience }}</p>\n<p><b>Compétences détectées :</b> {{ $('Préparer résultat').item.json.competences_cv.join(', ') }}</p>\n<p><b>Avis de l'IA :</b> {{ $('Préparer résultat').item.json.justification }}</p>\n<p><a href=\"http://localhost:8069/odoo/recruitment\">Ouvrir la candidature dans Odoo</a></p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        -96
+      ],
+      "id": "967db09e-f7b2-4783-b77c-4388192fbaeb",
+      "name": "Email recruteur",
+      "webhookId": "626ff786-161b-4544-9d3d-ccc6c843e210",
+      "credentials": {
+        "smtp": {
+          "id": "SFuPYcUYmSegC1oI",
+          "name": "Gmail Stagia"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "Stagia.tn <stagiatunisie@gmail.com>",
+        "toEmail": "={{ $('Préparer résultat').item.json.email }}",
+        "subject": "=Votre candidature : {{ $('Préparer résultat').item.json.offre }}",
+        "html": "=<p>Bonjour {{ $('Préparer résultat').item.json.nom }},</p>\n<p>Nous vous remercions pour l'intérêt que vous portez à l'offre <b>{{ $('Préparer résultat').item.json.offre }}</b>.</p>\n<p>Après étude de votre candidature, nous avons constaté que votre profil ne correspond pas entièrement aux compétences recherchées pour ce stage.</p>\n<p>Nous vous encourageons à consulter nos autres offres sur Stagia.tn : d'autres opportunités pourraient mieux correspondre à votre parcours.</p>\n<p>Nous vous souhaitons une bonne continuation.</p>\n<p>Cordialement,<br>L'équipe Stagia.tn</p>",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1824,
+        96
+      ],
+      "id": "a87d128f-bd17-458f-9a40-8f5a41e2b798",
+      "name": "Email candidat",
+      "webhookId": "cd3b0b45-68ac-4f3a-a907-da8c72e7cd19",
+      "credentials": {
+        "smtp": {
+          "id": "SFuPYcUYmSegC1oI",
+          "name": "Gmail Stagia"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "Webhook": [
+      {
+        "json": {
+          "headers": {
+            "user-agent": "Mozilla/5.0 (Windows NT; Windows NT 10.0; fr-FR) WindowsPowerShell/5.1.26100.10068",
+            "content-type": "application/json",
+            "host": "localhost:5678",
+            "content-length": "33",
+            "expect": "100-continue",
+            "connection": "Keep-Alive"
+          },
+          "params": {},
+          "query": {},
+          "body": {
+            "_model": "hr.applicant",
+            "_id": 1
+          },
+          "webhookUrl": "http://localhost:5678/webhook-test/stagia-cv",
+          "executionMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Lire candidature",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire candidature": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Analyse Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyse Gemini": {
+      "main": [
+        [
+          {
+            "node": "Préparer résultat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Préparer résultat": {
+      "main": [
+        [
+          {
+            "node": "Écrire score Odoo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Écrire score Odoo": {
+      "main": [
+        [
+          {
+            "node": "Score > 70 ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Score > 70 ?": {
+      "main": [
+        [
+          {
+            "node": "Email recruteur",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email candidat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "09bc6336-7983-4813-b0b6-37a631d4beaa",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3cba4246fb0f8715f41b94be15ce19050fb2fc8e6db066393c594da0c090bd48"
+  },
+  "nodeGroups": [],
+  "id": "Ej3ubfhN1ROZH5XR",
+  "tags": []
+}
