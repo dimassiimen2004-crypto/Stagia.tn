@@ -1,0 +1,161 @@
+{
+  "name": "Stagia - Rapport hebdomadaire",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1225368c-99da-4440-aa5c-8229cfc5df5d",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "http://odoo:8069/stagia/api/statistiques?jours=7",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "907407c3-7495-4422-a4cd-721f4cedad50",
+      "name": "Lire statistiques",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "69UpfIXWktBkiJGL",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Tu es l'assistant du responsable des stages de la plateforme Stagia.tn (ISG Sousse).\nVoici les statistiques des {{ $json.periode_jours }} derniers jours, au format JSON :\n\n{{ JSON.stringify($json, null, 2) }}\n\nRédige un rapport hebdomadaire en français, au format HTML simple (balises h2, h3, p, ul, li, table, b uniquement, sans <html> ni <body>), avec :\n1. Un résumé de la semaine en 2 ou 3 phrases.\n2. Un tableau des chiffres clés (offres publiées, nouvelles candidatures, score moyen, candidatures recommandées).\n3. Les meilleurs candidats de la semaine.\n4. Les points d'attention : conventions en attente de signature depuis longtemps, offres sans candidature.\n5. Deux ou trois recommandations concrètes pour le responsable.\nRéponds uniquement avec le HTML, sans bloc de code markdown."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "56d49021-b337-4f3f-ac04-04e4f3b4dc60",
+      "name": "Rédiger rapport",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YYQc4Ut44R3JnwRU",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "stagiatunisie@gmail.com",
+        "toEmail": "hajjarsarra5@gmail.com",
+        "subject": "Stagia.tn - Rapport hebdomadaire",
+        "html": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        816,
+        0
+      ],
+      "id": "21ce0922-d0af-4526-b8f2-8bae0e94b9b9",
+      "name": "Send an Email",
+      "webhookId": "69d167bd-e6cc-4b9f-9f76-35af856fe73c",
+      "credentials": {
+        "smtp": {
+          "id": "aijp09cnIajxH2Qo",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Lire statistiques",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire statistiques": {
+      "main": [
+        [
+          {
+            "node": "Rédiger rapport",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rédiger rapport": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Tunis",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "1b72a5c0-6a46-4815-bdfc-1aa8403c187e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ee586294b59a176c1762a947d79156648dcd84f207f99c4af9e7c76f0e188799"
+  },
+  "nodeGroups": [],
+  "id": "OjErfZnCDPTbWBYr",
+  "tags": []
+}
