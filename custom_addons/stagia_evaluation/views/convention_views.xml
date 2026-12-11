@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stagia_convention_form_attestation" model="ir.ui.view">
+        <field name="name">stagia.convention.form.attestation</field>
+        <field name="model">stagia.convention</field>
+        <field name="inherit_id" ref="stagia_management.view_stagia_convention_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(action_report_attestation)d"
+                        string="Imprimer l'attestation"
+                        type="action"
+                        invisible="state != 'terminee'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_stagia_convention_form_inherit_suivi" model="ir.ui.view">
+        <field name="name">stagia.convention.form.inherit.suivi</field>
+        <field name="model">stagia.convention</field>
+        <field name="inherit_id" ref="stagia_management.view_stagia_convention_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <notebook>
+                    <page string="Suivi">
+                        <group string="Visites de suivi">
+                            <field name="visite_ids" nolabel="1">
+                                <list>
+                                    <field name="date_visite"/>
+                                    <field name="tuteur_academique_id"/>
+                                    <field name="type_visite"/>
+                                    <field name="compte_rendu"/>
+                                </list>
+                            </field>
+                        </group>
+                        <group string="Évaluation finale">
+                            <field name="evaluation_ids" nolabel="1">
+                                <list>
+                                    <field name="date_evaluation"/>
+                                    <field name="note_finale"/>
+                                    <field name="mention"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </group>
+                    </page>
+                </notebook>
+            </xpath>
+        </field>
+    </record>
+</odoo>

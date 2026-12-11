@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_stagia_evaluation_list" model="ir.ui.view">
+        <field name="name">stagia.evaluation.list</field>
+        <field name="model">stagia.evaluation</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date_evaluation"/>
+                <field name="convention_id"/>
+                <field name="stagiaire"/>
+                <field name="note_finale"/>
+                <field name="mention"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_stagia_evaluation_form" model="ir.ui.view">
+        <field name="name">stagia.evaluation.form</field>
+        <field name="model">stagia.evaluation</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_valider" type="object"
+                            string="Valider l'évaluation" class="btn-primary"
+                            invisible="state == 'validee'"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="brouillon,validee"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="convention_id" readonly="state == 'validee'"/>
+                            <field name="stagiaire"/>
+                            <field name="date_evaluation" readonly="state == 'validee'"/>
+                        </group>
+                        <group>
+                            <field name="note_finale"/>
+                            <field name="mention"/>
+                        </group>
+                    </group>
+                    <group string="Notes (sur 20)">
+                        <field name="note_technique" readonly="state == 'validee'"/>
+                        <field name="note_autonomie" readonly="state == 'validee'"/>
+                        <field name="note_communication" readonly="state == 'validee'"/>
+                        <field name="note_comportement" readonly="state == 'validee'"/>
+                    </group>
+                    <group string="Appréciation du tuteur">
+                        <field name="appreciation" nolabel="1" readonly="state == 'validee'"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_stagia_evaluation" model="ir.actions.act_window">
+        <field name="name">Évaluations</field>
+        <field name="res_model">stagia.evaluation</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menus : Stagia > Suivi > Visites / Évaluations -->
+    <menuitem id="menu_stagia_suivi"
+              name="Suivi"
+              parent="stagia_management.menu_stagia_root"
+              sequence="50"/>
+    <menuitem id="menu_stagia_visite"
+              name="Visites"
+              parent="menu_stagia_suivi"
+              action="action_stagia_visite"
+              sequence="10"/>
+    <menuitem id="menu_stagia_evaluation"
+              name="Évaluations"
+              parent="menu_stagia_suivi"
+              action="action_stagia_evaluation"
+              sequence="20"/>
+</odoo>
