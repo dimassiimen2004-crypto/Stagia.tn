@@ -21,7 +21,7 @@
         0,
         0
       ],
-      "id": "1225368c-99da-4440-aa5c-8229cfc5df5d",
+      "id": "bc7c5ccf-8770-4c0c-a5f4-10a21d9b0ee4",
       "name": "Schedule Trigger"
     },
     {
@@ -37,12 +37,12 @@
         224,
         0
       ],
-      "id": "907407c3-7495-4422-a4cd-721f4cedad50",
+      "id": "74cb2d80-97e7-4257-adf4-faef59bb5197",
       "name": "Lire statistiques",
       "credentials": {
         "httpHeaderAuth": {
-          "id": "69UpfIXWktBkiJGL",
-          "name": "Header Auth account"
+          "id": "VhSQUhJRMnjzMxlu",
+          "name": "Odoo Stagia API"
         }
       }
     },
@@ -70,12 +70,12 @@
         448,
         0
       ],
-      "id": "56d49021-b337-4f3f-ac04-04e4f3b4dc60",
+      "id": "6f996dcb-1da7-4034-a83f-68eb2bff6fc5",
       "name": "Rédiger rapport",
       "retryOnFail": true,
       "credentials": {
         "googlePalmApi": {
-          "id": "YYQc4Ut44R3JnwRU",
+          "id": "JMCjRGtSlfLOLoji",
           "name": "Google Gemini(PaLM) Api account"
         }
       }
@@ -94,13 +94,13 @@
         816,
         0
       ],
-      "id": "21ce0922-d0af-4526-b8f2-8bae0e94b9b9",
-      "name": "Send an Email",
+      "id": "c69a84bf-f1cc-4e6d-9358-e2bd01ba177a",
+      "name": "Email responsable",
       "webhookId": "69d167bd-e6cc-4b9f-9f76-35af856fe73c",
       "credentials": {
         "smtp": {
-          "id": "aijp09cnIajxH2Qo",
-          "name": "SMTP account"
+          "id": "SFuPYcUYmSegC1oI",
+          "name": "Gmail Stagia"
         }
       }
     }
@@ -133,7 +133,7 @@
       "main": [
         [
           {
-            "node": "Send an Email",
+            "node": "Email responsable",
             "type": "main",
             "index": 0
           }
@@ -144,18 +144,13 @@
   "active": true,
   "settings": {
     "executionOrder": "v1",
-    "binaryMode": "separate",
-    "timeSavedMode": "fixed",
-    "timezone": "Africa/Tunis",
-    "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false
+    "binaryMode": "separate"
   },
-  "versionId": "1b72a5c0-6a46-4815-bdfc-1aa8403c187e",
+  "versionId": "f13238a6-56d3-4a05-9397-166996cfba36",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "ee586294b59a176c1762a947d79156648dcd84f207f99c4af9e7c76f0e188799"
+    "instanceId": "3cba4246fb0f8715f41b94be15ce19050fb2fc8e6db066393c594da0c090bd48"
   },
   "nodeGroups": [],
-  "id": "OjErfZnCDPTbWBYr",
+  "id": "FNObwCebvydhmkJz",
   "tags": []
 }
