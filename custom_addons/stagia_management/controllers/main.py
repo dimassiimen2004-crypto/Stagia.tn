@@ -1,4 +1,6 @@
-from odoo import http
+from datetime import timedelta
+
+from odoo import fields, http
 from odoo.http import request
 from odoo.tools import html2plaintext
 
@@ -64,3 +66,61 @@ class StagiaApi(http.Controller):
             'justification_ia': donnees.get('justification', ''),
         })
         return request.make_json_response({'ok': True, 'id': candidature.id, 'score': score})
+        # 3) n8n lit les statistiques pour le rapport hebdomadaire
+    @http.route('/stagia/api/statistiques', type='http', auth='public',
+                methods=['GET'], csrf=False)
+    def statistiques(self, jours=7, **kw):
+        if not self._token_valide():
+            return request.make_json_response({'error': 'Non autorisé'}, status=401)
+        try:
+            jours = max(1, int(jours))
+        except (TypeError, ValueError):
+            jours = 7
+
+        env = request.env
+        aujourdhui = fields.Date.today()
+        debut = fields.Datetime.now() - timedelta(days=jours)
+
+        # Candidatures de la période
+        nouvelles = env['hr.applicant'].sudo().search([('create_date', '>=', debut)])
+        notees = nouvelles.filtered(lambda c: c.score_compatibilite)
+        scores = notees.mapped('score_compatibilite')
+
+        par_offre = {}
+        for c in nouvelles:
+            nom = c.job_id.name or 'Sans offre'
+            par_offre[nom] = par_offre.get(nom, 0) + 1
+
+        meilleurs = sorted(notees, key=lambda c: c.score_compatibilite, reverse=True)[:3]
+
+        # Conventions
+        Convention = env['stagia.convention'].sudo()
+        etats = dict(Convention._fields['state'].selection)
+        conventions_par_etat = {
+            libelle: Convention.search_count([('state', '=', code)])
+            for code, libelle in etats.items()
+        }
+        en_attente = Convention.search([('state', '=', 'envoyee')])
+
+        return request.make_json_response({
+            'date_rapport': fields.Date.to_string(aujourdhui),
+            'periode_jours': jours,
+            'offres_publiees': env['hr.job'].sudo().search_count([('is_published', '=', True)]),
+            'nouvelles_candidatures': len(nouvelles),
+            'score_moyen': round(sum(scores) / len(scores), 1) if scores else None,
+            'candidatures_recommandees': len([s for s in scores if s > 70]),
+            'candidatures_par_offre': par_offre,
+            'meilleurs_candidats': [{
+                'nom': c.partner_name or c.display_name,
+                'offre': c.job_id.name or '',
+                'score': c.score_compatibilite,
+            } for c in meilleurs],
+            'conventions_par_etat': conventions_par_etat,
+            'conventions_en_attente': [{
+                'reference': c.name,
+                'entreprise': c.entreprise_id.name or '',
+                'stagiaire': c.candidature_id.partner_name or c.candidature_id.display_name,
+                'envoyee_le': fields.Date.to_string(c.date_envoi) if c.date_envoi else '',
+                'jours_attente': (aujourdhui - c.date_envoi).days if c.date_envoi else None,
+            } for c in en_attente],
+        })
