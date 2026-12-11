@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_stagia_visite_user,stagia.visite user,model_stagia_visite,base.group_user,1,1,1,1
+access_stagia_evaluation_user,stagia.evaluation user,model_stagia_evaluation,base.group_user,1,1,1,1
