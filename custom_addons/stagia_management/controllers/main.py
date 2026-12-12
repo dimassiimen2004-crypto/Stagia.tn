@@ -51,7 +51,7 @@ class StagiaApi(http.Controller):
         if not self._token_valide():
             return request.make_json_response({'error': 'Non autorisé'}, status=401)
 
-        candidature = request.env['hr.applicant'].sudo().browse(candidature_id)
+        candidature = request.env['hr.applicant'].with_user(request.env.ref('base.user_admin')).browse(candidature_id)
         if not candidature.exists():
             return request.make_json_response({'error': 'Candidature introuvable'}, status=404)
 
